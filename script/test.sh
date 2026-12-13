@@ -37,6 +37,24 @@ bash --noprofile --norc -c 'source "$HOME/.bash_profile"; type reload; type load
 zsh -fic 'source "$HOME/.zshrc" || exit 1; [[ -n "$PROMPT" ]] && (( $+functions[reload] )) && (( $+functions[compdef] ))' </dev/null 2> zsh.err || { cat zsh.err; exit 1; }
 if [[ -s zsh.err ]]; then cat zsh.err; exit 1; fi
 echo 'Passed syntax, preview, safe linking, repeat runs, Git identity, Bash and Zsh.'
+# Probe command resolution without executing Node or npm.
+export NVM_DIR="$HOME/.nvm"
+mkdir -p "$NVM_DIR" "$HOME/.local/bin"
+printf '%s\n' 'NVM_READY=yes' > "$NVM_DIR/nvm.sh"
+for name in node npm npx; do
+  ln -s /usr/bin/false "$HOME/.local/bin/$name"
+done
+for shell in bash zsh; do
+  env -u NVM_READY PATH=/usr/bin:/bin "$shell" -c '
+    . "$HOME/.shell_config/base.sh"
+    [ "$NVM_READY" = yes ] || exit 1
+    for name in node npm npx; do
+      [ "$(command -v "$name")" = "$HOME/.local/bin/$name" ] || exit 1
+    done'
+done
+env PATH=/usr/bin:/bin zsh -c '[[ "$(command -v npm)" == "$HOME/.local/bin/npm" ]]'
+unset NVM_DIR
+echo 'Passed immediate Node, npm, npx and nvm startup checks.'
 
 if [[ "$OSTYPE" == darwin* ]]; then
   export HOME="$tmp/clean" BREW_TEST_LOG="$tmp/actions"

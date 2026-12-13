@@ -13,7 +13,7 @@ esac
 # Only link reviewed paths. Never replace a file, directory or dangling link.
 for item in .bash .bash_profile .bashrc .gitconfig .gitignore_global \
   .iterm2_shell_integration.bash .iterm2_shell_integration.zsh .nvmrc \
-  .shell_config .vimrc .zsh .zshrc oh-my-posh powershell; do
+  .shell_config .vimrc .zsh .zshenv .zshrc oh-my-posh powershell; do
   src="$root/$item"
   dst="$HOME/$item"
   [[ -e "$src" ]] || { echo "Missing $src" >&2; exit 1; }

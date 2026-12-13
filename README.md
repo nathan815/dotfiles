@@ -22,9 +22,9 @@ Open a fresh Terminal window. Run the preview again to check for remaining confl
 
 - Homebrew Git, wget, jq, ripgrep, fzf, tree and the Pure prompt.
 - GitHub CLI and uv when absent. An existing LTS Node installation is reused. A fresh setup requests Homebrew’s Node 26 line. The home-level `.nvmrc` follows LTS for optional nvm users. Project versions take precedence when running `nvm use` in a project.
-- VS Code, Ghostty, OrbStack and Rectangle when absent from the system and user Applications folders.
+- VS Code, Ghostty, OrbStack, Rectangle, Tailscale and NordVPN when absent from the system and user Applications folders.
 
-The script leaves existing applications in place and skips a blanket Homebrew upgrade. It does not sign in to services, change macOS preferences, or install Docker Desktop or language-specific SDKs. Bash and Zsh pick up Homebrew on Apple silicon and Intel Macs. Zsh uses a simple prompt if Pure is unavailable. Optional pyenv, nvm, Docker completions and iTerm2 integrations load only when available.
+The script leaves existing applications in place and skips a blanket Homebrew upgrade. It does not sign in to services, change macOS preferences, or install Docker Desktop or language-specific SDKs. Bash and Zsh pick up Homebrew on Apple silicon and Intel Macs. Zsh uses a simple prompt if Pure is unavailable. Bash and Zsh initialize nvm at startup if it is installed. Node, npm and npx resolve directly to executables from the first command. Optional pyenv, Docker completions and iTerm2 integrations load only when available.
 
 ## Personal settings
 

@@ -39,6 +39,8 @@ add_app 'Visual Studio Code' visual-studio-code
 add_app Ghostty ghostty
 add_app OrbStack orbstack
 add_app Rectangle rectangle
+add_app Tailscale tailscale-app
+add_app NordVPN nordvpn
 
 ensure_packages() {
   kind=$1
