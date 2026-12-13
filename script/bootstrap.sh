@@ -1,19 +1,16 @@
 #!/usr/bin/env bash
-
-parent_path=$( cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P )
-
-source "$parent_path/link.sh"
-
-echo "OS Type: $OSTYPE"
-
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    echo "Running macOS bootstrap..."
-    source "$parent_path/bootstrap/mac.sh"
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+mode=--dry-run
+case "${1:---dry-run}" in
+  --dry-run|--dryrun|-d) ;;
+  --apply) mode=--apply ;;
+  *) echo "Usage: $0 [--dry-run | --apply]" >&2; exit 2 ;;
+esac
+[[ $# -le 1 ]] || exit 2
+if [[ "$OSTYPE" == darwin* ]]; then
+  bash "$root/script/bootstrap/mac.sh" "$mode"
 else
-    echo "Running Linux bootstrap..."
-    source "$parent_path/bootstrap/linux.sh"
+  echo 'Only linking dotfiles on this platform.'
 fi
-
-NVM_VERSION="v0.38.0"
-echo "Installing nvm $NVM_VERSION"
-curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_VERSION/install.sh" | PROFILE=/dev/null bash
+"$root/script/link.sh" "$mode"

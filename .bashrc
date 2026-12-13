@@ -9,4 +9,4 @@ function reload() {
 
 # Add iTerm2 Shell Integration
 export ITERM2_SQUELCH_MARK=1
-test -e "${HOME}/.iterm2_shell_integration.bash" && source "${HOME}/.iterm2_shell_integration.bash"
+if [ "${TERM_PROGRAM:-}" = iTerm.app ]; then load_config "$HOME/.iterm2_shell_integration.bash"; fi

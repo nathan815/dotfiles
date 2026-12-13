@@ -1,12 +1,12 @@
-# Git completion
-zstyle ':completion:*:*:git:*' script ~/.zsh/git-completion.bash
-fpath=(~/.zsh $fpath)
-
-autoload -Uz compinit && compinit
-
-# Heroku completion
-HEROKU_AC_BASH_SETUP_PATH=$HOME/Library/Caches/heroku/autocomplete/bash_setup && test -f $HEROKU_AC_BASH_SETUP_PA
-
-# ZSH Completion inline
-#export ZSH_AUTOSUGGEST_STRATEGY=(history completion)
-#source /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+typeset -gU fpath
+if [[ -n "$HOMEBREW_PREFIX" ]]; then
+  fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+fi
+# Prefer current Git completions over the bundled fallback.
+fpath+=("$HOME/.zsh")
+if [[ -d "$HOME/.docker/completions" ]]; then
+  fpath+=("$HOME/.docker/completions")
+fi
+autoload -Uz compinit
+compinit
+load_config "$HOME/Library/Caches/heroku/autocomplete/bash_setup"

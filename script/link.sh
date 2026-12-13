@@ -1,42 +1,30 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Usage:
-#  ./script/link.sh [-d|--dryrun] [-o|--override]
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+apply=false
+case "${1:---dry-run}" in
+  --dry-run|--dryrun|-d) ;;
+  --apply) apply=true ;;
+  *) echo "Usage: $0 [--dry-run | --apply]" >&2; exit 2 ;;
+esac
+[[ $# -le 1 && -n "$HOME" && "$HOME" != / ]] || exit 2
 
-while test $# -gt 0
-do
-    case "$1" in
-        --dryrun|-d) DRYRUN=1 ;;
-        --override|-o) OVERRIDE=1 ;;
-        *) 
-          echo "unknown argument $1"
-          exit 1
-        ;;
-    esac
-    shift
+# Only link reviewed paths. Never replace a file, directory or dangling link.
+for item in .bash .bash_profile .bashrc .gitconfig .gitignore_global \
+  .iterm2_shell_integration.bash .iterm2_shell_integration.zsh .nvmrc \
+  .shell_config .vimrc .zsh .zshenv .zshrc oh-my-posh powershell; do
+  src="$root/$item"
+  dst="$HOME/$item"
+  [[ -e "$src" ]] || { echo "Missing $src" >&2; exit 1; }
+  if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
+    continue
+  elif [[ -e "$dst" || -L "$dst" ]]; then
+    echo "Keep existing $dst"
+  elif "$apply"; then
+    ln -s "$src" "$dst"
+    echo "Linked $dst"
+  else
+    echo "Would link $dst -> $src"
+  fi
 done
-
-EXCLUDE='script/*|\.excl*|\.git$|\.gitignore$|\.gitmodules|.*.md|.DS_Store'
-
-function link() {
-  for file in $( ls -A | grep -vE "$EXCLUDE" ) ; do
-    link_file="$HOME/$file"
-
-    if test -d "$link_file" || test -f "$link_file"; then
-      if [ -z "$OVERRIDE" ]; then
-        echo "$link_file exists, skipping"
-        continue
-      fi
-      echo -n "[overriding] "
-    fi
-
-    if [ -n "$DRYRUN" ]; then
-      echo "[dryrun symlink] $HOME/$file -> $PWD/$file"
-    else
-      ln -svF "$PWD/$file" "$HOME"
-    fi
-
-  done
-}
-
-link
