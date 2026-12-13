@@ -1,40 +1,59 @@
-#!/bin/bash
-
-# Install Homebrew
-if ! brew_loc="$(type -p "brew")" || [[ -z $brew_loc ]]; then
-    echo "Installing Homebew..."
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "$OSTYPE" == darwin* ]] || exit 1
+apply=false
+case "${1:---dry-run}" in
+  --apply) apply=true ;;
+  --dry-run) ;;
+  *) exit 2 ;;
+esac
+[[ $# -le 1 ]] || exit 2
+if ! xcode-select -p >/dev/null 2>&1; then
+  echo 'Install Apple developer tools with xcode-select --install first.'
+  if "$apply"; then exit 1; fi
+fi
+root=$(cd "$(dirname "$0")/../.." && pwd -P)
+if ! command -v brew >/dev/null; then source "$root/.shell_config/path.sh"; fi
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v brew >/dev/null; then
+  echo 'Install Homebrew from https://brew.sh first.'
+  if "$apply"; then exit 1; fi
 fi
 
-brew update
-brew upgrade
-
-# ZSH Pure Prompt
-# https://github.com/sindresorhus/pure
-brew install pure
-
-# Use latest version of Git instead of Apple Git
-brew install git
-
-# Utilities
-brew install yarn # Yarn (npm alternative)
-brew install azure-cli
-brew install gh
-brew install jq
-brew install watch
-brew install httpie
-brew install glow
-
-# Ruby
-brew install ruby@3
-
-# Java
-brew install openjdk@11
-jdk_system_wrapper="/Library/Java/JavaVirtualMachines/openjdk-11.jdk"
-if [ ! -L "$jdk_system_wrapper" ]; then
-    echo "Linking openjdk for system wrapper (requires root)"
-    sudo ln -sfn /usr/local/opt/openjdk@11/libexec/openjdk.jdk "$jdk_system_wrapper"
+# Keep existing standalone tools, including Apple silicon release archives.
+formulae=(git wget jq ripgrep fzf tree pure)
+for tool in gh uv; do
+  if ! command -v "$tool" >/dev/null; then formulae+=("$tool"); fi
+done
+if ! command -v node >/dev/null || ! node -p 'process.release.lts || ""' 2>/dev/null | grep -q .; then
+  formulae+=(node@26)
 fi
 
-# Docker Desktop
-brew install --cask docker
+casks=()
+add_app() {
+  if [[ ! -d "/Applications/$1.app" && ! -d "$HOME/Applications/$1.app" ]]; then
+    casks+=("$2")
+  fi
+}
+add_app 'Visual Studio Code' visual-studio-code
+add_app Ghostty ghostty
+add_app OrbStack orbstack
+add_app Rectangle rectangle
+
+ensure_packages() {
+  kind=$1
+  shift
+  local missing=() pkg installed=''
+  if command -v brew >/dev/null; then
+    installed=$(brew list --"$kind" -1)
+  fi
+  for pkg in "$@"; do
+    if ! grep -Fxq "$pkg" <<< "$installed"; then missing+=("$pkg"); fi
+  done
+  if (( ${#missing[@]} )); then
+    echo "brew install --$kind ${missing[*]}"
+    if "$apply"; then brew install --"$kind" "${missing[@]}"; fi
+  fi
+}
+ensure_packages formula "${formulae[@]}"
+if (( ${#casks[@]} )); then ensure_packages cask "${casks[@]}"; fi

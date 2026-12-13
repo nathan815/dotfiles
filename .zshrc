@@ -1,36 +1,21 @@
-source ~/.shell_config/base.sh
+source "$HOME/.shell_config/base.sh"
 
-function reload() {
-    source ~/.zshrc
-    echo "Reloaded from ~/.zshrc"
-}
+reload() { exec zsh -l; }
 
-load_config ~/.zsh/completion.zsh
-load_config ~/.zsh/prompt.zsh
-load_config ~/.zsh/secrets.zsh
-
-SAVEHIST=1000  # Save most-recent 1000 lines
-HISTFILE=~/.zsh_history
-setopt histignorealldups
-
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=20000
+SAVEHIST=10000
+setopt histignorealldups appendhistory
 autoload -U select-word-style
 select-word-style bash
 
-# Add iTerm2 Shell Integration
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
-
-# add-zsh-hook -Uz chpwd(){ source <(tea -Eds) }  #tea
-
-# Created by `pipx` on 2023-11-27 04:59:17
-export PATH="$PATH:/Users/nathan/.local/bin"
-
-# Pyenv
-export PYENV_ROOT="$HOME/.pyenv"
-command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
-
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/nathan/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions
+if command -v pyenv >/dev/null; then
+  eval "$(pyenv init - zsh)"
+fi
+load_config "$HOME/.zsh/completion.zsh"
+load_config "$HOME/.zsh/prompt.zsh"
+if [[ "${TERM_PROGRAM:-}" == iTerm.app ]]; then
+  load_config "$HOME/.iterm2_shell_integration.zsh"
+fi
+load_config "$HOME/.zsh/secrets.zsh"
+load_config "$HOME/.zshrc.local"
