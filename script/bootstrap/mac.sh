@@ -21,7 +21,10 @@ if ! command -v brew >/dev/null; then
 fi
 
 # Keep existing standalone tools, including Apple silicon release archives.
-formulae=(git wget jq ripgrep fzf tree pure)
+formulae=(git wget jq ripgrep fzf tree)
+if [[ ! -r "$HOME/.local/share/pure/prompt_pure_setup" || ! -r "$HOME/.local/share/pure/async" ]]; then
+  formulae+=(pure)
+fi
 for tool in gh uv; do
   if ! command -v "$tool" >/dev/null; then formulae+=("$tool"); fi
 done

@@ -74,6 +74,11 @@ STUB
   grep -q 'brew install --formula git wget jq ripgrep fzf tree pure gh uv node@26' preview
   "$root/script/bootstrap.sh" --apply > applied
   grep -q '^install --formula git wget jq ripgrep fzf tree pure gh uv node@26' "$BREW_TEST_LOG"
+  mkdir -p "$HOME/.local/share/pure"
+  touch "$HOME/.local/share/pure/"{prompt_pure_setup,async}
+  "$root/script/bootstrap.sh" > local-pure
+  grep -q '^brew install --formula git wget jq ripgrep fzf tree gh uv node@26' local-pure
+  zsh -fc 'source "$HOME/.zsh/prompt.zsh"; [[ "$fpath[1]" == "$HOME/.local/share/pure" ]]'
   [[ -L "$HOME/.gitconfig" ]]
   if grep -Eq 'docker|openjdk|ruby@' "$BREW_TEST_LOG"; then exit 1; fi
   echo 'Passed macOS bootstrap preview and simulated package installation.'

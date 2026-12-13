@@ -1,6 +1,9 @@
 # Pure Prompt
 # https://github.com/sindresorhus/pure
 
+if [[ -r "$HOME/.local/share/pure/prompt_pure_setup" && -r "$HOME/.local/share/pure/async" ]]; then
+  fpath=("$HOME/.local/share/pure" $fpath)
+fi
 autoload -U promptinit; promptinit
 if (( $+functions[prompt_pure_setup] )); then
   prompt pure

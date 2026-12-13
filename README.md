@@ -20,7 +20,7 @@ Open a fresh Terminal window. Run the preview again to check for remaining confl
 
 ## What gets installed
 
-- Homebrew Git, wget, jq, ripgrep, fzf, tree and the Pure prompt.
+- Homebrew Git, wget, jq, ripgrep, fzf and tree. Zsh uses Pure from `~/.local/share/pure` when present. Otherwise the bootstrap installs Pure through Homebrew.
 - GitHub CLI and uv when absent. An existing LTS Node installation is reused. A fresh setup requests Homebrew’s Node 26 line. The home-level `.nvmrc` follows LTS for optional nvm users. Project versions take precedence when running `nvm use` in a project.
 - VS Code, Ghostty, OrbStack, Rectangle, Tailscale and NordVPN when absent from the system and user Applications folders.
 
