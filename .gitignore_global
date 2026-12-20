@@ -1,1 +1,4 @@
 .DS_Store
+.op/
+
+**/.claude/settings.local.json
