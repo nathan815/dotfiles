@@ -10,3 +10,4 @@ fi
 autoload -Uz compinit
 compinit
 load_config "$HOME/Library/Caches/heroku/autocomplete/bash_setup"
+load_config "$HOME/.bun/_bun"

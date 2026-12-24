@@ -17,7 +17,8 @@ for prefix in /opt/homebrew /usr/local; do
 done
 unset prefix
 for dir in "$HOME/go/bin" "$HOME/.rvm/bin" "$HOME/.composer/vendor/bin" \
-  "$HOME/Library/Android/sdk/platform-tools" "$HOME/.pyenv/bin" "$HOME/.local/bin"; do
+  "$HOME/Library/Android/sdk/platform-tools" "$HOME/.pyenv/bin" \
+  "$HOME/.cargo/bin" "$HOME/.fly/bin" "$HOME/.bun/bin" "$HOME/.local/bin"; do
   dotfiles_prepend_path "$dir"
 done
 unset dir

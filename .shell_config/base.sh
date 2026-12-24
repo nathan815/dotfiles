@@ -4,6 +4,7 @@ load_config() {
 load_config "$HOME/.shell_config/path.sh"
 load_config "$HOME/.shell_config/aliases.sh"
 load_config "$HOME/.shell_config/functions.sh"
+load_config "$HOME/.shell_config/tools.sh"
 
 # Initialize nvm at shell startup if installed. Never wrap Node executables.
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
