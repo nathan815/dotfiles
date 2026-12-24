@@ -1,2 +1,1 @@
-source .bashrc
-. "$HOME/.cargo/env"
+if [ -r "$HOME/.bashrc" ]; then . "$HOME/.bashrc"; fi
